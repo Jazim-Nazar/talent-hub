@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Campus Talent Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: students
+    description: Student operations
+  - name: companies
+    description: Company operations
+  - name: projects
+    description: Project operations
+  - name: assignments
+    description: Assignment operations
+  - name: submissions
+    description: Submission operations
+  - name: ipr
+    description: IPR agreement operations
+  - name: dashboard
+    description: Dashboard summary operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,515 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Students
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      parameters:
+        - name: skill
+          in: query
+          schema:
+            type: string
+        - name: available
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+    put:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  # Companies
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [companies]
+      summary: List all companies
+      responses:
+        "200":
+          description: List of companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+    post:
+      operationId: createCompany
+      tags: [companies]
+      summary: Register a new company
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompanyBody"
+      responses:
+        "201":
+          description: Company created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  /companies/{id}:
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Get a company by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Company found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  # Projects
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, in_progress, completed, cancelled]
+        - name: companyId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          description: Not found
+    put:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  # Assignments
+  /assignments:
+    get:
+      operationId: listAssignments
+      tags: [assignments]
+      summary: List assignments
+      parameters:
+        - name: projectId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Assign a student to a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentBody"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}:
+    put:
+      operationId: updateAssignment
+      tags: [assignments]
+      summary: Update assignment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAssignmentBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+    delete:
+      operationId: deleteAssignment
+      tags: [assignments]
+      summary: Remove an assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Submissions
+  /submissions:
+    get:
+      operationId: listSubmissions
+      tags: [submissions]
+      summary: List submissions
+      parameters:
+        - name: assignmentId
+          in: query
+          schema:
+            type: integer
+        - name: projectId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Submission"
+    post:
+      operationId: createSubmission
+      tags: [submissions]
+      summary: Submit work for an assignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubmissionBody"
+      responses:
+        "201":
+          description: Submission created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  /submissions/{id}:
+    put:
+      operationId: updateSubmission
+      tags: [submissions]
+      summary: Review/update a submission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSubmissionBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  # IPR Agreements
+  /ipr-agreements:
+    get:
+      operationId: listIprAgreements
+      tags: [ipr]
+      summary: List IPR agreements
+      parameters:
+        - name: projectId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of IPR agreements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IprAgreement"
+    post:
+      operationId: createIprAgreement
+      tags: [ipr]
+      summary: Create an IPR agreement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIprAgreementBody"
+      responses:
+        "201":
+          description: Agreement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IprAgreement"
+
+  /ipr-agreements/{id}:
+    get:
+      operationId: getIprAgreement
+      tags: [ipr]
+      summary: Get an IPR agreement by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agreement found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IprAgreement"
+    put:
+      operationId: signIprAgreement
+      tags: [ipr]
+      summary: Sign/update an IPR agreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignIprAgreementBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IprAgreement"
+
+  # Dashboard summaries (wow endpoints)
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Admin dashboard summary
+      responses:
+        "200":
+          description: Admin dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /dashboard/student/{studentId}:
+    get:
+      operationId: getStudentDashboard
+      tags: [dashboard]
+      summary: Student dashboard summary
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentDashboard"
+
+  /dashboard/company/{companyId}:
+    get:
+      operationId: getCompanyDashboard
+      tags: [dashboard]
+      summary: Company dashboard summary
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Company dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyDashboard"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +557,536 @@ components:
       required:
         - status
 
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        university:
+          type: string
+        year:
+          type: integer
+        skills:
+          type: array
+          items:
+            type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+        portfolioUrl:
+          type: string
+          nullable: true
+        available:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - university
+        - year
+        - skills
+        - equipment
+        - bio
+        - available
+        - createdAt
+
+    CreateStudentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        university:
+          type: string
+        year:
+          type: integer
+        skills:
+          type: array
+          items:
+            type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+        portfolioUrl:
+          type: string
+          nullable: true
+      required:
+        - name
+        - email
+        - university
+        - year
+        - skills
+        - equipment
+        - bio
+
+    Company:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        industry:
+          type: string
+        website:
+          type: string
+          nullable: true
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - industry
+        - description
+        - createdAt
+
+    CreateCompanyBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        industry:
+          type: string
+        website:
+          type: string
+          nullable: true
+        description:
+          type: string
+      required:
+        - name
+        - email
+        - industry
+        - description
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        companyName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum: [open, in_progress, completed, cancelled]
+        iprRequired:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - companyName
+        - title
+        - description
+        - requiredSkills
+        - status
+        - iprRequired
+        - createdAt
+
+    ProjectDetail:
+      allOf:
+        - $ref: "#/components/schemas/Project"
+        - type: object
+          properties:
+            assignments:
+              type: array
+              items:
+                $ref: "#/components/schemas/Assignment"
+            submissions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Submission"
+            iprAgreements:
+              type: array
+              items:
+                $ref: "#/components/schemas/IprAgreement"
+          required:
+            - assignments
+            - submissions
+            - iprAgreements
+
+    CreateProjectBody:
+      type: object
+      properties:
+        companyId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        iprRequired:
+          type: boolean
+      required:
+        - companyId
+        - title
+        - description
+        - requiredSkills
+        - iprRequired
+
+    UpdateProjectBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum: [open, in_progress, completed, cancelled]
+        iprRequired:
+          type: boolean
+
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        projectTitle:
+          type: string
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+          enum: [pending, active, completed, removed]
+        notes:
+          type: string
+          nullable: true
+        assignedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - projectId
+        - projectTitle
+        - studentId
+        - studentName
+        - role
+        - status
+        - assignedAt
+
+    CreateAssignmentBody:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        studentId:
+          type: integer
+        role:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - projectId
+        - studentId
+        - role
+
+    UpdateAssignmentBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, active, completed, removed]
+        role:
+          type: string
+        notes:
+          type: string
+          nullable: true
+
+    Submission:
+      type: object
+      properties:
+        id:
+          type: integer
+        assignmentId:
+          type: integer
+        projectId:
+          type: integer
+        projectTitle:
+          type: string
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        fileUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [submitted, under_review, approved, rejected]
+        reviewNotes:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - assignmentId
+        - projectId
+        - projectTitle
+        - studentId
+        - studentName
+        - title
+        - description
+        - status
+        - submittedAt
+
+    CreateSubmissionBody:
+      type: object
+      properties:
+        assignmentId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        fileUrl:
+          type: string
+          nullable: true
+      required:
+        - assignmentId
+        - title
+        - description
+
+    UpdateSubmissionBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [submitted, under_review, approved, rejected]
+        reviewNotes:
+          type: string
+          nullable: true
+
+    IprAgreement:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        projectTitle:
+          type: string
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        agreementText:
+          type: string
+        signedByStudent:
+          type: boolean
+        signedByCompany:
+          type: boolean
+        studentSignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        companySignedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - projectId
+        - projectTitle
+        - studentId
+        - studentName
+        - agreementText
+        - signedByStudent
+        - signedByCompany
+        - createdAt
+
+    CreateIprAgreementBody:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        studentId:
+          type: integer
+        agreementText:
+          type: string
+      required:
+        - projectId
+        - studentId
+        - agreementText
+
+    SignIprAgreementBody:
+      type: object
+      properties:
+        signedByStudent:
+          type: boolean
+        signedByCompany:
+          type: boolean
+
+    AdminDashboard:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalCompanies:
+          type: integer
+        totalProjects:
+          type: integer
+        activeProjects:
+          type: integer
+        openProjects:
+          type: integer
+        completedProjects:
+          type: integer
+        totalAssignments:
+          type: integer
+        pendingSubmissions:
+          type: integer
+        pendingIprAgreements:
+          type: integer
+        recentProjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        projectsByStatus:
+          type: array
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+            required:
+              - status
+              - count
+      required:
+        - totalStudents
+        - totalCompanies
+        - totalProjects
+        - activeProjects
+        - openProjects
+        - completedProjects
+        - totalAssignments
+        - pendingSubmissions
+        - pendingIprAgreements
+        - recentProjects
+        - projectsByStatus
+
+    StudentDashboard:
+      type: object
+      properties:
+        student:
+          $ref: "#/components/schemas/Student"
+        activeAssignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assignment"
+        recentSubmissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Submission"
+        pendingIprAgreements:
+          type: array
+          items:
+            $ref: "#/components/schemas/IprAgreement"
+        totalProjectsCompleted:
+          type: integer
+        totalSubmissions:
+          type: integer
+      required:
+        - student
+        - activeAssignments
+        - recentSubmissions
+        - pendingIprAgreements
+        - totalProjectsCompleted
+        - totalSubmissions
+
+    CompanyDashboard:
+      type: object
+      properties:
+        company:
+          $ref: "#/components/schemas/Company"
+        projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        activeStudents:
+          type: integer
+        totalProjects:
+          type: integer
+        completedProjects:
+          type: integer
+        pendingSubmissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Submission"
+      required:
+        - company
+        - projects
+        - activeStudents
+        - totalProjects
+        - completedProjects
+        - pendingSubmissions

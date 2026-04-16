@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Campus Talent Platform"
+version = "1.0.0"
+id = "artifacts/campus-talent"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23147
+
+[services.development]
+run = "pnpm --filter @workspace/campus-talent run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/campus-talent", "run", "build" ]
+publicDir = "artifacts/campus-talent/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23147"
+BASE_PATH = "/"
