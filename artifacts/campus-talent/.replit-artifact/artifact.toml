@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Campus Talent Platform"
+title = "pocket frames"
 version = "1.0.0"
 id = "artifacts/campus-talent"
 router = "path"
